@@ -1,0 +1,18 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies for the NestJS project.
+    command: |
+      npm ci
+    triggeredBy:
+      - postDevcontainerStart
+
+services:
+  devServer:
+    name: Dev Server
+    description: Run the NestJS app in watch mode.
+    commands:
+      start: |
+        npm run start:dev
+      ready: |
+        curl -sf http://localhost:3000
