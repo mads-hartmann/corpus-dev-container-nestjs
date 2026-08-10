@@ -1,0 +1,30 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  api:
+    name: API
+    commands:
+      start: |
+        HOST=0.0.0.0 npm run start:dev &
+        server_pid=$!
+        gitpod environment port open 3000 --admission creator_only --name API --protocol http
+        wait "$server_pid"
+      ready: curl -fsS http://localhost:3000/
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
