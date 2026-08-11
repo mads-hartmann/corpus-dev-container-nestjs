@@ -1,0 +1,31 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install the project's locked Node.js dependencies.
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Compile the NestJS application.
+    command: npm run build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  nestjs-dev-server:
+    name: NestJS development server
+    description: Run the NestJS application in watch mode.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "NestJS development server"
+        npm run start:dev -- --host 0.0.0.0 --port 3000
+      ready: curl -fsS http://localhost:3000
