@@ -1,0 +1,40 @@
+services:
+  app:
+    name: NestJS development server
+    description: Run the NestJS application in watch mode.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "NestJS development server"
+        npm run start:dev -- --host 0.0.0.0
+      ready: curl -fsS http://localhost:3000
+
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    description: Install the locked npm dependency tree.
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+    command: npm ci
+
+  build:
+    name: Build project
+    description: Compile the NestJS application.
+    triggeredBy:
+      - manual
+    dependsOn:
+      - install-dependencies
+    command: npm run build
+
+  test:
+    name: Run unit tests
+    description: Execute the unit test suite.
+    triggeredBy:
+      - manual
+    dependsOn:
+      - build
+    command: npm test
