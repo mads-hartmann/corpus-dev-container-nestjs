@@ -1,0 +1,28 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  dev-server:
+    name: Dev server
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Dev server"
+        npm run start:dev
+      ready: curl -fsS http://localhost:3000
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
