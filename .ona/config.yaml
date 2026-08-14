@@ -1,0 +1,33 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+  test:
+    name: Test
+    command: npm test -- --runInBand
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+services:
+  app:
+    name: NestJS app
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "NestJS app"
+        npm run start:dev
+      ready: curl -fsS http://localhost:3000
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
