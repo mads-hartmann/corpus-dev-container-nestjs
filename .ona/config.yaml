@@ -1,0 +1,45 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+  test:
+    name: Test
+    command: npm run test
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+  test-e2e:
+    name: End-to-end tests
+    command: npm run test:e2e
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: NestJS development server
+    description: NestJS development server in watch mode
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "NestJS development server"
+        npm run start:dev
+      ready: curl -fsS http://localhost:3000/ >/dev/null
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
